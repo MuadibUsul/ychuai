@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ychuai.cn/sitemap.xml

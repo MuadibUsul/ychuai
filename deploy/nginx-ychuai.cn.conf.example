@@ -1,0 +1,97 @@
+# ychuai.cn / www.ychuai.cn 独立站点配置样例
+# 与 sheetos.cn 并列的新 server 块。不要覆盖、合并或修改 sheetos 的目录、证书或 server 块。
+#
+# 建议落地顺序（2026-11-30 确认）：
+#   1) 先在本机 Nginx 加入本配置（HTTP 即可），root 指向独立目录，避免 ychuai.cn
+#      解析过来后落到 default_server / sheetos 根目录。
+#   2) 再将 ychuai.cn、www.ychuai.cn 解析到本机公网 IP（8.140.219.56）。
+#      网站备案将在解析之后补办；页脚在取得网站备案号前不要展示备案号。
+#   3) 解析生效后再申请证书，打开下方 HTTPS server，并启用 HTTP 跳转 HTTPS。
+#
+# 证书路径与站点根目录均为占位，上线时按实机替换。
+# 本文件只是样例，不要直接覆盖现网 nginx 配置。
+
+# ----- HTTP：解析前也可先加块；证书签发前用此块对外提供站点 -----
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ychuai.cn www.ychuai.cn;
+
+    # 证书就绪后取消下面一行注释，使 HTTP 自动跳转 HTTPS。
+    # return 301 https://$host$request_uri;
+
+    root /var/www/ychuai.cn;
+    index index.html;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_proxied any;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml application/xml;
+
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    location / {
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # 联系表单服务端中转（deploy/contact-api.mjs，默认监听 127.0.0.1:8787）
+    location /api/contact {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+# ----- HTTPS：DNS 生效并取得证书后再启用 -----
+# server {
+#     listen 443 ssl http2;
+#     listen [::]:443 ssl http2;
+#     server_name ychuai.cn www.ychuai.cn;
+#
+#     ssl_certificate     /etc/nginx/ssl/ychuai.cn/fullchain.pem;
+#     ssl_certificate_key /etc/nginx/ssl/ychuai.cn/privkey.pem;
+#
+#     root /var/www/ychuai.cn;
+#     index index.html;
+#
+#     gzip on;
+#     gzip_vary on;
+#     gzip_min_length 1024;
+#     gzip_proxied any;
+#     gzip_types text/plain text/css application/javascript application/json image/svg+xml application/xml;
+#
+#     location = /index.html {
+#         add_header Cache-Control "no-cache";
+#     }
+#
+#     location / {
+#         add_header Cache-Control "no-cache";
+#         try_files $uri $uri/ /index.html;
+#     }
+#
+#     location /assets/ {
+#         add_header Cache-Control "public, max-age=31536000, immutable";
+#         try_files $uri =404;
+#     }
+#
+#     location /api/contact {
+#         proxy_pass http://127.0.0.1:8787;
+#         proxy_http_version 1.1;
+#         proxy_set_header Host $host;
+#         proxy_set_header X-Real-IP $remote_addr;
+#         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#         proxy_set_header X-Forwarded-Proto $scheme;
+#     }
+# }
