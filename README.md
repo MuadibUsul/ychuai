@@ -1,6 +1,4 @@
-# 广州衍川科技有限公司官方网站
-
-广州衍川科技有限公司（衍川科技）官网源码。线上地址：<https://ychuai.cn/>。
+线上地址：<https://ychuai.cn/>。
 
 这是一个 Vite + React + Tailwind 站点。
 
