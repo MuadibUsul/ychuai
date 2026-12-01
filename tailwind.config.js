@@ -4,19 +4,20 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        serif: ['Songti SC', 'STSong', 'Georgia', 'serif'],
-        sans: ['PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'sans-serif'],
-        mono: ['SF Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
+        heading: ['"Gilda Display"', '"Noto Serif SC"', 'Songti SC', 'Georgia', 'serif'],
+        sans: ['Geist', '"Noto Sans SC"', 'PingFang SC', 'Hiragino Sans GB', 'sans-serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       colors: {
-        paper: '#F5F4F0',
-        ivory: '#FAF9F5',
-        stoneBand: '#ECEAE3',
-        ink: '#141413',
-        inkSub: '#575650',
-        inkDim: '#87857E',
-        clay: '#C96442',
-        clayDark: '#AE5233',
+        alabaster: '#F9F9FB',
+        ink: '#2E2E38',
+        mist: '#9494A8',
+        slateNav: '#5F5F75',
+        nightBand: '#111111',
+        cerulean: '#2A679C',
+      },
+      boxShadow: {
+        editorial: '0 8px 24px rgba(46, 46, 56, 0.05)',
       },
     },
   },

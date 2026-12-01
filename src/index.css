@@ -3,58 +3,119 @@
 @tailwind utilities;
 
 :root {
-  --paper: #f5f4f0;
-  --ivory: #faf9f5;
-  --ink: #141413;
-  --rule: rgba(20, 20, 19, 0.11);
-  --rule-strong: rgba(20, 20, 19, 0.24);
-  --clay: #c96442;
+  --background: #f9f9fb;
+  --foreground: #2e2e38;
+  --grey-100: #9494a8;
+  --grey-200: #5f5f75;
+  --cerulean: #2a679c;
 }
 
-html, body {
-  background-color: var(--paper);
-  color: var(--ink);
+html,
+body {
+  background-color: var(--background);
+  color: var(--foreground);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-.editorial-nav {
-  background: rgba(245, 244, 240, 0.85);
-  backdrop-filter: saturate(150%) blur(16px);
-  -webkit-backdrop-filter: saturate(150%) blur(16px);
-  border-bottom: 1px solid var(--rule);
+/* World Labs 标志性光学对焦入场 */
+.optical-enter {
+  animation: opticalFocus 960ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.paper-card {
-  background-color: var(--ivory);
-  border: 1px solid var(--rule);
-  transition: border-color 220ms ease, box-shadow 220ms ease;
-}
-
-.paper-card:hover {
-  border-color: var(--rule-strong);
-  box-shadow: 0 12px 32px -20px rgba(20, 20, 19, 0.12);
-}
-
-.hero-fade {
-  animation: heroFade 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes heroFade {
-  from {
+@keyframes opticalFocus {
+  0% {
     opacity: 0;
+    filter: blur(14px);
     transform: translateY(12px);
   }
-  to {
+  100% {
     opacity: 1;
+    filter: blur(0px);
     transform: translateY(0);
   }
 }
 
+/* Hero 右侧插画柔和边缘融化，使其无缝生长在 #F9F9FB 画布上 */
+.diorama-blend {
+  -webkit-mask-image: radial-gradient(
+    ellipse 68% 72% at 54% 50%,
+    rgba(0, 0, 0, 1) 48%,
+    rgba(0, 0, 0, 0.75) 70%,
+    transparent 96%
+  );
+  mask-image: radial-gradient(
+    ellipse 68% 72% at 54% 50%,
+    rgba(0, 0, 0, 1) 48%,
+    rgba(0, 0, 0, 0.75) 70%,
+    transparent 96%
+  );
+}
+
+/* 页脚水晶球山川版画：上/左/右边缘光学羽化至完全透明，彻底消除色差接缝 */
+.footer-orb-mask {
+  -webkit-mask-image:
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 1) 28%),
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 1) 14%, rgba(0, 0, 0, 1) 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 1) 28%),
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 1) 14%, rgba(0, 0, 0, 1) 86%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* 药丸主按钮统一微交互 */
+.pill-btn {
+  transition:
+    transform 160ms ease,
+    opacity 160ms ease,
+    background-color 160ms ease;
+  will-change: transform;
+}
+
+.pill-btn:hover {
+  opacity: 0.94;
+}
+
+.pill-btn:active {
+  transform: scale(0.98);
+}
+
+/* 滚动渐入（带轻微光学清晰化） */
+.wl-reveal {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(20px);
+  transition:
+    opacity 780ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 780ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 780ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.wl-reveal.is-visible {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0);
+}
+
 :focus-visible {
-  outline: 2px solid var(--clay);
+  outline: 2px solid var(--cerulean);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .optical-enter,
+  .wl-reveal {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
 }

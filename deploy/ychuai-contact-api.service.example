@@ -1,0 +1,16 @@
+[Unit]
+Description=Yanchuan Tech Contact API (WeCom Lead Collector)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/www/ychuai-repo
+EnvironmentFile=/etc/ychuai/contact-api.env
+ExecStart=/usr/bin/node /var/www/ychuai-repo/deploy/contact-api.mjs
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
