@@ -24,46 +24,31 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* World Labs 镜头级逐行光学对焦入场 */
-.optical-line-1 {
-  animation: leicaFocus 1050ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+/* 纯净无模糊逐行渐入（保证中文与衬线体 100% 原生矢量锐利，绝不转位图模糊） */
+.hero-enter-1 {
+  animation: cleanEnter 720ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
 }
 
-.optical-line-2 {
-  animation: leicaFocus 1100ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+.hero-enter-2 {
+  animation: cleanEnter 760ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
 }
 
-.optical-line-3 {
-  animation: leicaFocus 1100ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+.hero-enter-3 {
+  animation: cleanEnter 800ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
 }
 
-.optical-stage-enter {
-  animation: stageFocus 1300ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+.hero-stage-enter {
+  animation: cleanEnter 900ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
 }
 
-@keyframes leicaFocus {
+@keyframes cleanEnter {
   0% {
     opacity: 0;
-    filter: blur(16px);
-    transform: translate3d(0, 20px, 0);
+    transform: translateY(14px);
   }
   100% {
     opacity: 1;
-    filter: blur(0px);
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes stageFocus {
-  0% {
-    opacity: 0;
-    filter: blur(14px);
-    transform: scale(0.955) translate3d(0, 14px, 0);
-  }
-  100% {
-    opacity: 1;
-    filter: blur(0px);
-    transform: scale(1) translate3d(0, 0, 0);
+    transform: translateY(0);
   }
 }
 
@@ -73,7 +58,6 @@ body {
     transform 160ms ease,
     opacity 160ms ease,
     background-color 160ms ease;
-  will-change: transform;
 }
 
 .pill-btn:hover {
@@ -84,20 +68,17 @@ body {
   transform: scale(0.98);
 }
 
-/* 滚动渐入（带轻微光学清晰化） */
+/* 滚动渐入（移除 blur 滤镜，保持全站文字锐利清晰） */
 .wl-reveal {
   opacity: 0;
-  filter: blur(6px);
-  transform: translateY(20px);
+  transform: translateY(18px);
   transition:
-    opacity 780ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 780ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 780ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .wl-reveal.is-visible {
   opacity: 1;
-  filter: blur(0px);
   transform: translateY(0);
 }
 
@@ -107,15 +88,14 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .optical-line-1,
-  .optical-line-2,
-  .optical-line-3,
-  .optical-stage-enter,
+  .hero-enter-1,
+  .hero-enter-2,
+  .hero-enter-3,
+  .hero-stage-enter,
   .wl-reveal {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;
-    filter: none !important;
     transform: none !important;
   }
 }

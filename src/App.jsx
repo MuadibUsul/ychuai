@@ -34,6 +34,15 @@ function formatShanghaiTime() {
   }
 }
 
+function LiveShanghaiClock() {
+  const [clockStr, setClockStr] = useState(formatShanghaiTime);
+  useEffect(() => {
+    const timer = setInterval(() => setClockStr(formatShanghaiTime()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  return <>{clockStr}</>;
+}
+
 function getInitialRoute() {
   if (typeof window === 'undefined') return 'home';
   return window.location.pathname.startsWith('/labs') ? 'labs' : 'home';
@@ -41,7 +50,6 @@ function getInitialRoute() {
 
 export default function App() {
   const [route, setRoute] = useState(getInitialRoute);
-  const [clockStr, setClockStr] = useState(formatShanghaiTime);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeWsId, setActiveWsId] = useState(WORKSPACE_ITEMS[0].id);
   const [productFilter, setProductFilter] = useState('all');
@@ -58,16 +66,8 @@ export default function App() {
   const [receipt, setReceipt] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const heroPinRef = useRef(null);
-  const heroTextRef = useRef(null);
-  const heroScrollRef = useRef(0);
   const toastTimerRef = useRef(null);
   const contactApiUrl = import.meta.env.VITE_CONTACT_API_URL || '/api/contact';
-
-  useEffect(() => {
-    const timer = setInterval(() => setClockStr(formatShanghaiTime()), 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -82,53 +82,6 @@ export default function App() {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
-
-  // 1:1 复刻 World Labs 首屏 60fps 阻尼平滑 Scroll-Pin 与文字光学虚化退场
-  useEffect(() => {
-    if (route !== 'home') return undefined;
-    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return undefined;
-
-    let rafId = 0;
-    let currentProg = 0;
-    let targetProg = 0;
-
-    const updateTarget = () => {
-      const pinEl = heroPinRef.current;
-      if (!pinEl) return;
-      const rect = pinEl.getBoundingClientRect();
-      const pinDist = Math.max(1, pinEl.offsetHeight - window.innerHeight);
-      targetProg = Math.min(1, Math.max(0, -rect.top / pinDist));
-    };
-
-    const smoothLoop = () => {
-      const diff = targetProg - currentProg;
-      if (Math.abs(diff) > 0.0004) {
-        currentProg += diff * 0.11;
-        heroScrollRef.current = currentProg;
-
-        const textEl = heroTextRef.current;
-        if (textEl) {
-          const fadeProg = Math.min(1, Math.max(0, (currentProg - 0.26) / 0.68));
-          textEl.style.opacity = `${Math.max(0, 1 - fadeProg).toFixed(3)}`;
-          textEl.style.filter = fadeProg > 0.01 ? `blur(${(fadeProg * 15).toFixed(2)}px)` : 'none';
-          textEl.style.transform = `translate3d(0, ${(-fadeProg * 32).toFixed(1)}px, 0)`;
-        }
-      }
-      rafId = requestAnimationFrame(smoothLoop);
-    };
-
-    window.addEventListener('scroll', updateTarget, { passive: true });
-    window.addEventListener('resize', updateTarget, { passive: true });
-    updateTarget();
-    rafId = requestAnimationFrame(smoothLoop);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', updateTarget);
-      window.removeEventListener('resize', updateTarget);
-    };
-  }, [route]);
 
   const navigateTo = (nextRoute, hashId = '') => {
     setMenuOpen(false);
@@ -371,27 +324,23 @@ export default function App() {
         />
       ) : (
         <main className="flex flex-col gap-24 lg:gap-32">
-          {/* 1. HERO：1:1 World Labs 阻尼 Scroll-Pin 圆角舞台 + 逐行光学对焦 80px 双色衬线标题 */}
-          <section id="home" ref={heroPinRef} className="pt-4 lg:pt-6 px-6 lg:px-10 lg:h-[160svh]">
-            <div className="max-w-screen-2xl mx-auto lg:sticky lg:top-[86px]">
-              <div className="rounded-2xl bg-white shadow-[0_8px_24px_rgba(46,46,56,0.03)] px-6 sm:px-10 lg:px-14 py-10 lg:py-6 min-h-[calc(100svh-108px)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center overflow-hidden">
-                <div
-                  ref={heroTextRef}
-                  className="lg:col-span-6 space-y-6 will-change-[transform,opacity,filter]"
-                >
-                  <h1 className="font-heading text-[44px] sm:text-[64px] xl:text-[80px] leading-[1.04] tracking-[-0.04em]">
-                    <span className="block text-ink optical-line-1">衍川科技</span>
-                    <span className="block text-mist mt-1 optical-line-2">原生智能工程</span>
+          {/* 1. HERO：圆角白底舞台 + 100% 矢量锐利双色 80px 衬线大标题 + 钟表级无闪烁沙盘 */}
+          <section id="home" className="pt-4 lg:pt-6 px-6 lg:px-10">
+            <div className="max-w-screen-2xl mx-auto">
+              <div className="rounded-2xl bg-white shadow-[0_8px_24px_rgba(46,46,56,0.03)] px-6 sm:px-10 lg:px-14 py-10 lg:py-8 min-h-[calc(100svh-108px)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center overflow-hidden">
+                <div className="lg:col-span-6 space-y-6">
+                  <h1 className="font-heading text-[44px] sm:text-[64px] xl:text-[80px] leading-[1.06] tracking-[-0.035em]">
+                    <span className="block text-ink hero-enter-1">衍川科技</span>
+                    <span className="block text-[#7D7D94] mt-1 hero-enter-2">原生智能工程</span>
                   </h1>
 
-                  <p className="text-[17px] lg:text-[20px] text-mist leading-[1.56] max-w-lg optical-line-3">
+                  <p className="text-[17px] lg:text-[20px] text-[#7A7A90] leading-[1.6] max-w-lg hero-enter-3">
                     衍川科技致力于构建下一代 AI 原生软件：让智能体与工程系统感知业务、推演逻辑并在真实场景中稳定运行。
                   </p>
                 </div>
 
                 <div className="lg:col-span-6">
                   <HeroDioramaStage
-                    scrollProgressRef={heroScrollRef}
                     onExploreClick={() =>
                       document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
                     }
@@ -602,7 +551,7 @@ export default function App() {
 
                     <div className="pt-6 border-t border-ink/10 space-y-2 text-[14px] text-slateNav">
                       <div className="font-mono text-mist tabular-nums">
-                        {SITE_CONFIG.city} · {SITE_CONFIG.coordinates} · {clockStr}
+                        {SITE_CONFIG.city} · {SITE_CONFIG.coordinates} · <LiveShanghaiClock />
                       </div>
                       {SITE_CONFIG.contactEmail ? (
                         <div className="flex items-center gap-3 pt-2">
