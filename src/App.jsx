@@ -49,7 +49,6 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [legalDoc, setLegalDoc] = useState(null);
   const [toast, setToast] = useState('');
-  const [heroScrollProg, setHeroScrollProg] = useState(0);
 
   const [name, setName] = useState('');
   const [contact, setContact] = useState('');
@@ -61,6 +60,7 @@ export default function App() {
 
   const heroPinRef = useRef(null);
   const heroTextRef = useRef(null);
+  const heroScrollRef = useRef(0);
   const toastTimerRef = useRef(null);
   const contactApiUrl = import.meta.env.VITE_CONTACT_API_URL || '/api/contact';
 
@@ -83,40 +83,51 @@ export default function App() {
     };
   }, []);
 
-  // 1:1 复刻 World Labs 首屏 Scroll-Pin 推进与文字光学模糊退场
+  // 1:1 复刻 World Labs 首屏 60fps 阻尼平滑 Scroll-Pin 与文字光学虚化退场
   useEffect(() => {
     if (route !== 'home') return undefined;
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return undefined;
 
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          const pinEl = heroPinRef.current;
-          const textEl = heroTextRef.current;
-          if (pinEl) {
-            const rect = pinEl.getBoundingClientRect();
-            const pinDist = Math.max(1, pinEl.offsetHeight - window.innerHeight);
-            const raw = Math.min(1, Math.max(0, -rect.top / pinDist));
-            setHeroScrollProg(raw);
+    let rafId = 0;
+    let currentProg = 0;
+    let targetProg = 0;
 
-            if (textEl) {
-              const fadeProg = Math.min(1, Math.max(0, (raw - 0.35) / 0.65));
-              textEl.style.opacity = `${(1 - fadeProg * 0.88).toFixed(3)}`;
-              textEl.style.filter = `blur(${(fadeProg * 12).toFixed(2)}px)`;
-              textEl.style.transform = `translate3d(0, ${(-fadeProg * 24).toFixed(1)}px, 0)`;
-            }
-          }
-          ticking = false;
-        });
-        ticking = true;
-      }
+    const updateTarget = () => {
+      const pinEl = heroPinRef.current;
+      if (!pinEl) return;
+      const rect = pinEl.getBoundingClientRect();
+      const pinDist = Math.max(1, pinEl.offsetHeight - window.innerHeight);
+      targetProg = Math.min(1, Math.max(0, -rect.top / pinDist));
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    const smoothLoop = () => {
+      const diff = targetProg - currentProg;
+      if (Math.abs(diff) > 0.0004) {
+        currentProg += diff * 0.11;
+        heroScrollRef.current = currentProg;
+
+        const textEl = heroTextRef.current;
+        if (textEl) {
+          const fadeProg = Math.min(1, Math.max(0, (currentProg - 0.26) / 0.68));
+          textEl.style.opacity = `${Math.max(0, 1 - fadeProg).toFixed(3)}`;
+          textEl.style.filter = fadeProg > 0.01 ? `blur(${(fadeProg * 15).toFixed(2)}px)` : 'none';
+          textEl.style.transform = `translate3d(0, ${(-fadeProg * 32).toFixed(1)}px, 0)`;
+        }
+      }
+      rafId = requestAnimationFrame(smoothLoop);
+    };
+
+    window.addEventListener('scroll', updateTarget, { passive: true });
+    window.addEventListener('resize', updateTarget, { passive: true });
+    updateTarget();
+    rafId = requestAnimationFrame(smoothLoop);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', updateTarget);
+      window.removeEventListener('resize', updateTarget);
+    };
   }, [route]);
 
   const navigateTo = (nextRoute, hashId = '') => {
@@ -360,27 +371,27 @@ export default function App() {
         />
       ) : (
         <main className="flex flex-col gap-24 lg:gap-32">
-          {/* 1. HERO：1:1 World Labs Scroll-Pin 圆角舞台 + 纯净双色 80px 衬线大标题（无冗余按钮） */}
-          <section id="home" ref={heroPinRef} className="pt-4 lg:pt-6 px-6 lg:px-10 lg:h-[142svh]">
-            <div className="max-w-screen-2xl mx-auto lg:sticky lg:top-[88px]">
-              <div className="rounded-2xl bg-white shadow-[0_8px_24px_rgba(46,46,56,0.03)] px-6 sm:px-10 lg:px-14 py-12 lg:py-8 min-h-[calc(100svh-112px)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center optical-enter overflow-hidden">
+          {/* 1. HERO：1:1 World Labs 阻尼 Scroll-Pin 圆角舞台 + 逐行光学对焦 80px 双色衬线标题 */}
+          <section id="home" ref={heroPinRef} className="pt-4 lg:pt-6 px-6 lg:px-10 lg:h-[160svh]">
+            <div className="max-w-screen-2xl mx-auto lg:sticky lg:top-[86px]">
+              <div className="rounded-2xl bg-white shadow-[0_8px_24px_rgba(46,46,56,0.03)] px-6 sm:px-10 lg:px-14 py-10 lg:py-6 min-h-[calc(100svh-108px)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-center overflow-hidden">
                 <div
                   ref={heroTextRef}
                   className="lg:col-span-6 space-y-6 will-change-[transform,opacity,filter]"
                 >
                   <h1 className="font-heading text-[44px] sm:text-[64px] xl:text-[80px] leading-[1.04] tracking-[-0.04em]">
-                    <span className="block text-ink">衍川科技</span>
-                    <span className="block text-mist mt-1">原生智能工程</span>
+                    <span className="block text-ink optical-line-1">衍川科技</span>
+                    <span className="block text-mist mt-1 optical-line-2">原生智能工程</span>
                   </h1>
 
-                  <p className="text-[17px] lg:text-[20px] text-mist leading-[1.56] max-w-lg">
+                  <p className="text-[17px] lg:text-[20px] text-mist leading-[1.56] max-w-lg optical-line-3">
                     衍川科技致力于构建下一代 AI 原生软件：让智能体与工程系统感知业务、推演逻辑并在真实场景中稳定运行。
                   </p>
                 </div>
 
                 <div className="lg:col-span-6">
                   <HeroDioramaStage
-                    scrollProgress={heroScrollProg}
+                    scrollProgressRef={heroScrollRef}
                     onExploreClick={() =>
                       document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' })
                     }

@@ -14,7 +14,7 @@ html,
 body {
   background-color: var(--background);
   color: var(--foreground);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -24,50 +24,47 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* World Labs 标志性光学对焦入场 */
-.optical-enter {
-  animation: opticalFocus 960ms cubic-bezier(0.16, 1, 0.3, 1) both;
+/* World Labs 镜头级逐行光学对焦入场 */
+.optical-line-1 {
+  animation: leicaFocus 1050ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
 }
 
-@keyframes opticalFocus {
+.optical-line-2 {
+  animation: leicaFocus 1100ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.optical-line-3 {
+  animation: leicaFocus 1100ms cubic-bezier(0.22, 1, 0.36, 1) 320ms both;
+}
+
+.optical-stage-enter {
+  animation: stageFocus 1300ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+
+@keyframes leicaFocus {
   0% {
     opacity: 0;
-    filter: blur(14px);
-    transform: translateY(12px);
+    filter: blur(16px);
+    transform: translate3d(0, 20px, 0);
   }
   100% {
     opacity: 1;
     filter: blur(0px);
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-/* Hero 右侧插画柔和边缘融化，使其无缝生长在 #F9F9FB 画布上 */
-.diorama-blend {
-  -webkit-mask-image: radial-gradient(
-    ellipse 68% 72% at 54% 50%,
-    rgba(0, 0, 0, 1) 48%,
-    rgba(0, 0, 0, 0.75) 70%,
-    transparent 96%
-  );
-  mask-image: radial-gradient(
-    ellipse 68% 72% at 54% 50%,
-    rgba(0, 0, 0, 1) 48%,
-    rgba(0, 0, 0, 0.75) 70%,
-    transparent 96%
-  );
-}
-
-/* 页脚水晶球山川版画：上/左/右边缘光学羽化至完全透明，彻底消除色差接缝 */
-.footer-orb-mask {
-  -webkit-mask-image:
-    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 1) 28%),
-    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 1) 14%, rgba(0, 0, 0, 1) 86%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 1) 28%),
-    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 1) 14%, rgba(0, 0, 0, 1) 86%, transparent 100%);
-  mask-composite: intersect;
+@keyframes stageFocus {
+  0% {
+    opacity: 0;
+    filter: blur(14px);
+    transform: scale(0.955) translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1) translate3d(0, 0, 0);
+  }
 }
 
 /* 药丸主按钮统一微交互 */
@@ -110,7 +107,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .optical-enter,
+  .optical-line-1,
+  .optical-line-2,
+  .optical-line-3,
+  .optical-stage-enter,
   .wl-reveal {
     animation: none !important;
     transition: none !important;
