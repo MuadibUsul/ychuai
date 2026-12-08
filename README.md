@@ -42,4 +42,4 @@ npm run build
 
 ## 上线前配置
 
-`src/data/siteData.js` 中的 `contactEmail`、`icpNumber`、`policeRecord` 和 `legalEffectiveDate` 在信息确认前保持为空。未取得本站备案号前不要填写备案号。
+`src/data/siteData.js` 中已配置网站备案号 `粤ICP备2026191603号-2`；`contactEmail`、`policeRecord` 和 `legalEffectiveDate` 在信息确认前保持为空。

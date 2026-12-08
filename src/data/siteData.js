@@ -6,8 +6,8 @@ export const SITE_CONFIG = {
   coordinates: '23°07′44″N 113°15′51″E',
   // 对外邮箱尚未确认，保持为空。确认前不要填写占位地址。
   contactEmail: '',
-  // ychuai.cn 网站备案号尚未取得，保持为空。不要使用产品站备案号。
-  icpNumber: '',
+  // ychuai.cn 网站 ICP 备案号
+  icpNumber: '粤ICP备2026191603号-2',
   icpUrl: 'https://beian.miit.gov.cn/',
   // 公安联网备案号未确认，保持为空；有号后再填写并展示。
   policeRecord: '',
@@ -302,11 +302,11 @@ export const LEGAL_DOCS = {
     ],
   },
   icp: {
-    title: 'ICP 备案信息位说明',
-    sub: '中国大陆服务器上线合规预留',
+    title: 'ICP 备案信息说明',
+    sub: '广州衍川科技有限公司 · 粤ICP备2026191603号-2',
     paragraphs: [
-      '当前页脚已为广州衍川科技有限公司预留标准工信部 ICP 备案号展示位。',
-      '完成备案后，在 src/data/siteData.js 中替换 icpNumber 字段即可自动展示并支持跳转工信部备案查询页。',
+      '本网站已完成工业和信息化部 ICP 互联网信息服务备案，备案编号：粤ICP备2026191603号-2。',
+      '您可通过页脚备案号链接或下方工信部政务服务平台查询核验备案信息。',
     ],
   },
 };

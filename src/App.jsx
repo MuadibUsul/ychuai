@@ -852,7 +852,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTo('home')}
-              className="flex items-center gap-2.5 justify-self-start"
+              className="flex items-center gap-2.5 justify-self-center md:justify-self-start"
             >
               <BrandLogo size={26} />
               <span className="text-[16px] font-medium tracking-[-0.02em] normal-case text-ink">
@@ -886,7 +886,7 @@ export default function App() {
               ) : null}
             </div>
 
-            <div className="flex items-center gap-5 md:justify-self-end normal-case text-[13px]">
+            <div className="flex items-center gap-5 justify-self-center md:justify-self-end normal-case text-[13px]">
               <button
                 type="button"
                 onClick={() => setLegalDoc('privacy')}
